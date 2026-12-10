@@ -1,0 +1,63 @@
+package com.phonepe.platform.es.replication.plugin.rest;
+
+import com.phonepe.platform.es.replication.plugin.actions.metadata.checkpoint.FetchCheckpointsAction;
+import com.phonepe.platform.es.replication.plugin.actions.metadata.checkpoint.FetchCheckpointsRequest;
+import com.phonepe.platform.es.replication.plugin.actions.metadata.checkpoint.FetchCheckpointsResponse;
+import com.phonepe.platform.es.replicator.models.checkpoint.AllIndicesCheckpoints;
+import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
+import org.elasticsearch.action.ActionListener;
+import org.elasticsearch.client.internal.node.NodeClient;
+import org.elasticsearch.common.settings.Settings;
+import org.elasticsearch.rest.*;
+import org.elasticsearch.xcontent.ToXContent;
+import org.elasticsearch.xcontent.XContentBuilder;
+import org.elasticsearch.xcontent.XContentFactory;
+
+import java.util.Collections;
+import java.util.List;
+
+@Slf4j
+public class RestFetchReplicationCheckpoints extends BaseRestHandler {
+
+    public static final String URL = "/_plugin/replication/index/checkpoints";
+
+    public RestFetchReplicationCheckpoints(final Settings settings, final RestController restController) {
+    }
+
+    @Override
+    public List<Route> routes() {
+        return Collections.singletonList(new Route(RestRequest.Method.GET, URL));
+    }
+
+    @Override
+    public String getName() {
+        return RestFetchReplicationCheckpoints.class.getName();
+    }
+
+    @Override
+    protected RestChannelConsumer prepareRequest(RestRequest request, NodeClient nodeClient) {
+        return channel -> {
+            FetchCheckpointsRequest req = new FetchCheckpointsRequest();
+            nodeClient.execute(FetchCheckpointsAction.INSTANCE, req, new ActionListener<FetchCheckpointsResponse>() {
+                @SneakyThrows
+                @Override
+                public void onResponse(final FetchCheckpointsResponse response) {
+
+                    AllIndicesCheckpoints checkpointsInfo = AllIndicesCheckpoints.builder()
+                            .checkpointsMetadata(response.getCheckpointsMetadata())
+                            .build();
+                    XContentBuilder builder = XContentFactory.jsonBuilder();
+                     channel.sendResponse(
+                            new RestResponse(RestStatus.OK, checkpointsInfo.toXContent(builder, ToXContent.EMPTY_PARAMS)));
+                }
+
+                @Override
+                public void onFailure(final Exception e) {
+                    log.error("Error fetching checkpoints: ", e);
+                    channel.sendResponse(new RestResponse(RestStatus.INTERNAL_SERVER_ERROR, e.getLocalizedMessage()));
+                }
+            });
+        };
+    }
+}

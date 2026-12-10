@@ -1,0 +1,74 @@
+package com.phonepe.platform.es.replicator.models;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.elasticsearch.action.ActionResponse;
+import org.elasticsearch.xcontent.ParseField;
+import org.elasticsearch.common.io.stream.StreamInput;
+import org.elasticsearch.common.io.stream.StreamOutput;
+import org.elasticsearch.xcontent.ObjectParser;
+import org.elasticsearch.xcontent.ToXContent;
+import org.elasticsearch.xcontent.ToXContentObject;
+import org.elasticsearch.xcontent.XContentBuilder;
+import org.elasticsearch.xcontent.XContentParser;
+
+import java.io.IOException;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class UpdateMappingResponse extends ActionResponse implements ToXContentObject {
+    private boolean success;
+    private String errorMessage;
+    private ErrorCode errorCode;
+
+    private static final String SUCCESS_FIELD = "success";
+    private static final String ERROR_MESSAGE_FIELD = "errorMessage";
+    private static final String ERROR_CODE_FIELD = "errorCode";
+
+
+    public UpdateMappingResponse(StreamInput inp) throws IOException {
+        success = inp.readBoolean();
+    }
+
+    @Override
+    public XContentBuilder toXContent(final XContentBuilder builder, final ToXContent.Params params) throws IOException {
+        builder.startObject();
+        builder.field(SUCCESS_FIELD, success);
+        builder.field(ERROR_MESSAGE_FIELD, errorMessage);
+        builder.field(ERROR_CODE_FIELD, errorCode);
+        builder.endObject();
+        return builder;
+    }
+
+    public UpdateMappingResponse(boolean success) {
+        this.success = success;
+    }
+
+    @Override
+    public void writeTo(StreamOutput out) throws IOException {
+        out.writeBoolean(success);
+    }
+
+    private static final ObjectParser<UpdateMappingResponse, Void> PARSER =
+            new ObjectParser<>(
+                    "updateMappingResponse",
+                    false,
+                    UpdateMappingResponse::new
+            );
+
+    static {
+        PARSER.declareBoolean(UpdateMappingResponse::setSuccess, new ParseField(SUCCESS_FIELD));
+        PARSER.declareStringOrNull(UpdateMappingResponse::setErrorMessage, new ParseField(ERROR_MESSAGE_FIELD));
+        PARSER.declareStringOrNull((x, y) -> {
+            if (y != null) x.setErrorCode(ErrorCode.valueOf(y));
+        }, new ParseField(ERROR_CODE_FIELD));
+    }
+
+    public static UpdateMappingResponse fromXContent(XContentParser parser) throws IOException {
+        return PARSER.parse(parser, null);
+    }
+}

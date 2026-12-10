@@ -1,0 +1,57 @@
+package com.phonepe.platform.es.replicator.models.checkpoint;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.elasticsearch.common.io.stream.StreamOutput;
+import org.elasticsearch.common.io.stream.Writeable;
+import org.elasticsearch.xcontent.*;
+
+import java.io.IOException;
+import java.util.Collections;
+import java.util.List;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+public class AllIndicesCheckpoints implements Writeable, ToXContentObject {
+    private List<IndexCheckpoints> checkpointsMetadata;
+
+    public static final String CHECKPOINTS_METADATA_FIELD = "checkpointsMetadata";
+
+    @Override
+    public void writeTo(final StreamOutput out) throws IOException {
+        out.writeCollection(validCheckpointsMetadata());
+    }
+
+    private List<? extends Writeable> validCheckpointsMetadata() {
+        return checkpointsMetadata == null ? Collections.emptyList() : checkpointsMetadata;
+    }
+
+    @Override
+    public XContentBuilder toXContent(final XContentBuilder builder, final Params params) throws IOException {
+        builder.startObject();
+        builder.field(CHECKPOINTS_METADATA_FIELD, validCheckpointsMetadata());
+        builder.endObject();
+        return builder;
+    }
+
+    private static final ObjectParser<AllIndicesCheckpoints, Void> PARSER =
+            new ObjectParser<>(
+                    AllIndicesCheckpoints.class.getSimpleName(),
+                    false,
+                    AllIndicesCheckpoints::new
+            );
+
+    static {
+        PARSER.declareObjectArray(AllIndicesCheckpoints::setCheckpointsMetadata,
+                IndexCheckpoints.PARSER, new ParseField(CHECKPOINTS_METADATA_FIELD));
+    }
+
+
+    public static AllIndicesCheckpoints fromXContent(XContentParser parser) throws IOException {
+        return PARSER.parse(parser, null);
+    }
+}

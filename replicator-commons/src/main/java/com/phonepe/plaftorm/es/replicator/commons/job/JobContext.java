@@ -1,0 +1,50 @@
+package com.phonepe.plaftorm.es.replicator.commons.job;
+
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
+
+/**
+ *
+ */
+public class JobContext<T> {
+
+    @Getter
+    private final String jobId;
+
+    @Getter
+    private final Consumer<JobExecutionResult<T>> handler;
+    private final AtomicBoolean stopped = new AtomicBoolean();
+    private final AtomicBoolean cancelled = new AtomicBoolean();
+    @Setter
+    @Getter
+    private Future<JobExecutionResult<T>> future;
+
+    @Getter
+    private final Job<T> job;
+
+    public JobContext(final Job<T> job, Consumer<JobExecutionResult<T>> handler) {
+        this.job = job;
+        this.jobId = job.jobId();
+        this.handler = handler;
+    }
+
+    public void markStopped() {
+        stopped.set(true);
+    }
+
+    public void markCancelled() {
+        cancelled.set(true);
+    }
+
+    public boolean isStopped() {
+        return stopped.get();
+    }
+
+    public boolean isCancelled() {
+        return stopped.get();
+    }
+}

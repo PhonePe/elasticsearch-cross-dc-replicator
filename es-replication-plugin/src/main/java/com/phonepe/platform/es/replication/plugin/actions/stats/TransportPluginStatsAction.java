@@ -1,0 +1,50 @@
+package com.phonepe.platform.es.replication.plugin.actions.stats;
+
+import com.phonepe.platform.es.replication.plugin.injection.PluginProvider;
+import org.elasticsearch.action.ActionListener;
+import org.elasticsearch.action.support.ActionFilters;
+import org.elasticsearch.action.support.master.TransportMasterNodeReadAction;
+import org.elasticsearch.cluster.ClusterState;
+import org.elasticsearch.cluster.block.ClusterBlockException;
+import org.elasticsearch.cluster.metadata.IndexNameExpressionResolver;
+import org.elasticsearch.cluster.service.ClusterService;
+import org.elasticsearch.common.inject.Inject;
+import org.elasticsearch.threadpool.ThreadPool;
+import org.elasticsearch.transport.TransportService;
+
+import static com.phonepe.platform.es.replication.plugin.ReplicationPlugin.REPLICATOR_THREADPOOL_NAME;
+
+public class TransportPluginStatsAction extends TransportMasterNodeReadAction<PluginStatsRequest, PluginStatsResponse> {
+
+    private PluginProvider pluginProvider;
+
+    @Inject
+    public TransportPluginStatsAction(TransportService transportService,
+                                      ClusterService clusterService,
+                                      ThreadPool threadPool,
+                                      ActionFilters actionFilters,
+                                      IndexNameExpressionResolver indexNameExpressionResolver,
+                                      PluginProvider pluginProvider) {
+        super(PluginStatsAction.ACTION_NAME,
+                transportService,
+                clusterService,
+                threadPool,
+                actionFilters,
+                PluginStatsRequest::new,
+                indexNameExpressionResolver,
+                PluginStatsResponse::new,
+                REPLICATOR_THREADPOOL_NAME);
+        this.pluginProvider = pluginProvider;
+    }
+
+
+    @Override
+    protected void masterOperation(PluginStatsRequest request, ClusterState state, ActionListener<PluginStatsResponse> listener) throws Exception {
+        listener.onResponse(new PluginStatsResponse(pluginProvider.get()));
+    }
+
+    @Override
+    protected ClusterBlockException checkBlock(PluginStatsRequest request, ClusterState state) {
+        return null;
+    }
+}

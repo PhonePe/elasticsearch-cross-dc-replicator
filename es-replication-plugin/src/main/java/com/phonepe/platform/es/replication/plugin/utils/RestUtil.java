@@ -1,0 +1,87 @@
+package com.phonepe.platform.es.replication.plugin.utils;
+
+import com.phonepe.platform.es.replication.plugin.exceptions.TranslogReadException;
+import com.phonepe.platform.es.replicator.models.SerializedTranslog;
+import lombok.experimental.UtilityClass;
+import lombok.extern.slf4j.Slf4j;
+import org.elasticsearch.ElasticsearchException;
+import org.elasticsearch.common.bytes.BytesArray;
+import org.elasticsearch.common.bytes.BytesReference;
+import org.elasticsearch.common.io.stream.ByteBufferStreamInput;
+import org.elasticsearch.common.io.stream.BytesStreamOutput;
+import org.elasticsearch.common.io.stream.StreamInput;
+import org.elasticsearch.index.translog.Translog;
+import org.elasticsearch.rest.RestChannel;
+import org.elasticsearch.xcontent.ToXContent;
+import org.elasticsearch.xcontent.ToXContentObject;
+import org.elasticsearch.xcontent.XContentBuilder;
+import org.elasticsearch.xcontent.XContentFactory;
+import org.elasticsearch.rest.BytesRestResponse;
+import org.elasticsearch.rest.RestResponse;
+import org.elasticsearch.rest.RestStatus;
+
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.util.Base64;
+
+@UtilityClass
+@Slf4j
+public class RestUtil {
+
+    public static final String X_REPLICATION_HEADER_PREFIX = "X-Replication-";
+
+    public static RestResponse ok(ToXContentObject responseObject) throws IOException {
+        return new BytesRestResponse(RestStatus.OK,
+                responseObject.toXContent(XContentFactory.jsonBuilder(), ToXContent.EMPTY_PARAMS));
+    }
+
+    public static RestResponse internalServerError(ToXContentObject responseObject) throws IOException {
+        return new BytesRestResponse(RestStatus.INTERNAL_SERVER_ERROR,
+                responseObject.toXContent(XContentFactory.jsonBuilder(), ToXContent.EMPTY_PARAMS));
+    }
+
+    public static Translog.Operation deserializeTranslog(final SerializedTranslog translog) {
+        try {
+            log.debug("Deserializing translog with seqNo: {}, opType: {}", translog.getSeqNo(), translog.getOpType());
+            final byte[] decodedBytes = Base64.getDecoder().decode(translog.getTranslogBytes());
+            final BytesArray bytesArray = new BytesArray(decodedBytes);
+            return readTranslogStreamInput(bytesArray);
+        } catch (final Exception e) {
+            log.error("Error deserializing translog with seqNo: {}, opType: {}. Exception: {}", translog.getSeqNo(), translog.getOpType(), e.getMessage());
+            throw new TranslogReadException("Error reading translogs", e);
+        }
+    }
+
+    private Translog.Operation readTranslogStreamInput(final BytesArray bytesArray) throws IOException {
+        try (final StreamInput streamInput = new ByteBufferStreamInput(ByteBuffer.wrap(bytesArray.array()))) {
+            return Translog.Operation.readOperation(streamInput);
+        }
+    }
+
+    public static SerializedTranslog translate(final Translog.Operation change) {
+        log.debug("Translog seqNo: {}, primaryTerm: {}, OpType: {}", change.seqNo(), change.primaryTerm(), change.opType());
+        try (final BytesStreamOutput streamOutput = new BytesStreamOutput()) {
+            Translog.Operation.writeOperation(streamOutput, change);
+            byte[] exactBytes = BytesReference.toBytes(streamOutput.bytes());
+            return SerializedTranslog.builder()
+                    .translogBytes(Base64.getEncoder().encodeToString(exactBytes))
+                    .opType(change.opType().name())
+                    .seqNo(change.seqNo())
+                    .build();
+        } catch (Exception e) {
+            log.error("Error serializing translog with seqNo: {}, OpType: {}. Exception: {}", change.seqNo(), change.opType(), e.getMessage());
+            throw new ElasticsearchException(e);
+        }
+    }
+
+    public static void sendSafeResponse(RestChannel channel, ToXContentObject response, RestStatus status) {
+        try {
+            XContentBuilder builder = XContentFactory.jsonBuilder();
+            response.toXContent(builder, ToXContent.EMPTY_PARAMS);
+            channel.sendResponse(new BytesRestResponse(status, builder));
+        } catch (Exception ioException) {
+            log.error("Failed to send error response", ioException);
+            channel.sendResponse(new BytesRestResponse(RestStatus.INTERNAL_SERVER_ERROR, "Error processing request: " + ioException.getMessage()));
+        }
+    }
+}

@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  elasticsearch-source:
+    image: es-with-replicator-plugin:${PROJECT_VERSION}
+    container_name: es-source
+    environment:
+      - node.name=es-source
+      - cluster.name=es-source-cluster
+      - discovery.type=single-node
+      - "ES_JAVA_OPTS=-Xms256m -Xmx256m"
+      - ELASTIC_PASSWORD=${SOURCE_PASSWORD}
+    ports:
+      - "9200:9200"
+    volumes:
+      - es-source-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  elasticsearch-sink:
+    image: es-with-replicator-plugin:${PROJECT_VERSION}
+    container_name: es-sink
+    environment:
+      - node.name=es-sink
+      - cluster.name=es-sink-cluster
+      - discovery.type=single-node
+      - "ES_JAVA_OPTS=-Xms256m -Xmx256m"
+      - ELASTIC_PASSWORD=${SINK_PASSWORD}
+    ports:
+      - "9202:9200"
+    volumes:
+      - es-sink-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+volumes:
+  es-source-data:
+    driver: local
+  es-sink-data:
+    driver: local

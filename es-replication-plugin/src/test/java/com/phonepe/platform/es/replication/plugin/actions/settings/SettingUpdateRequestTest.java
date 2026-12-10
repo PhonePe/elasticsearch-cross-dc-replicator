@@ -1,0 +1,39 @@
+package com.phonepe.platform.es.replication.plugin.actions.settings;
+
+import lombok.val;
+import org.elasticsearch.common.io.stream.Writeable;
+import org.elasticsearch.test.AbstractWireSerializingTestCase;
+
+import java.util.HashMap;
+
+
+public class SettingUpdateRequestTest extends AbstractWireSerializingTestCase<SettingUpdateRequest> {
+
+    @Override
+    protected Writeable.Reader<SettingUpdateRequest> instanceReader() {
+        return SettingUpdateRequest::new;
+    }
+
+    @Override
+    protected SettingUpdateRequest createTestInstance() {
+
+        val settingMap = new HashMap<String,Object>();
+        settingMap.put("index.codec","lucene_default");
+        settingMap.put("index.compound_format","false");
+        settingMap.put("index.creation_date","1713767926671");
+        settingMap.put("index.force_memory_term_dictionary","true");
+        settingMap.put("index.number_of_replicas","1");
+        settingMap.put("index.number_of_shards","2");
+        settingMap.put("index.provided_name","test");
+        settingMap.put("index.routing.allocation.include._tier_preference","data_content");
+        settingMap.put("index.shard.check_on_startup","true");
+        settingMap.put("index.tests.seed","-3739648838639356853");
+        settingMap.put("index.translog.flush_threshold_size","1pb");
+        settingMap.put("index.translog.sync_interval","1452ms");
+        settingMap.put("index.unassigned.node_left.delayed_timeout","0");
+        settingMap.put("index.uuid","DTZiEVDpRoK0GRMuoFIgMQ");
+        settingMap.put("index.version.created","7170899");
+
+        return new SettingUpdateRequest(new String[] {"test"}, settingMap);
+    }
+}

@@ -1,0 +1,17 @@
+# Normalize line endings to LF for all text files so every platform checks out
+# identical bytes (keeps the license-header check stable on Windows).
+* text=auto eol=lf
+
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+*.jar binary
+*.zip binary
+*.gz binary
+*.tar binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary

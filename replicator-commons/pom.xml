@@ -23,6 +23,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <artifactId>replicator-commons</artifactId>
+    <name>replicator-commons</name>
 
     <properties>
         <maven.compiler.source>11</maven.compiler.source>

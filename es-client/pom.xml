@@ -23,6 +23,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <artifactId>es-client</artifactId>
+    <name>es-client</name>
     <dependencies>
         <dependency>
             <groupId>org.elasticsearch.client</groupId>

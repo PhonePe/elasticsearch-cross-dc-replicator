@@ -23,6 +23,7 @@
     </parent>
 
     <artifactId>es-connector-sink</artifactId>
+    <name>es-connector-sink</name>
 
     <properties>
         <maven.compiler.source>11</maven.compiler.source>

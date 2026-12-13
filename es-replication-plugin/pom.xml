@@ -23,6 +23,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <artifactId>es-replication-plugin</artifactId>
+    <name>es-replication-plugin</name>
     <packaging>jar</packaging>
 
     <properties>

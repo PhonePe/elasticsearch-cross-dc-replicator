@@ -23,6 +23,7 @@
     </parent>
 
     <artifactId>es-replicator-contrib</artifactId>
+    <name>es-replicator-contrib</name>
 
     <properties>
         <maven.compiler.source>17</maven.compiler.source>

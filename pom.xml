@@ -97,29 +97,12 @@
         <maven.deploy.skip>false</maven.deploy.skip>
         <maven.javadoc.skip>true</maven.javadoc.skip>
         <kafka.clients.version>4.3.1</kafka.clients.version>
-        <sonar.jacoco.itReportPath>${project.basedir}/../target/jacoco-it.exec
-        </sonar.jacoco.itReportPath>
-        <sonar.jacoco.reportPaths>
-            ${project.build.directory}/jacoco.exec,
-            ${project.basedir}/es-client/target/jacoco.exec,
-            ${project.basedir}/es-connector-sink/target/jacoco.exec,
-            ${project.basedir}/es-connector-source/target/jacoco.exec,
-            ${project.basedir}/es-replication-plugin/target/jacoco.exec,
-            ${project.basedir}/es-replicator-contrib/target/jacoco.exec,
-            ${project.basedir}/replicator-commons/target/jacoco.exec,
-            ${project.basedir}/replicator-models/target/jacoco.exec,
-            ${project.basedir}/replicator-queue/target/jacoco.exec
-        </sonar.jacoco.reportPaths>
+        <sonar.projectKey>PhonePe_elasticsearch-cross-dc-replicator</sonar.projectKey>
+        <sonar.organization>phonepe</sonar.organization>
+        <sonar.host.url>https://sonarcloud.io</sonar.host.url>
+        <sonar.qualitygate.wait>true</sonar.qualitygate.wait>
         <sonar.coverage.jacoco.xmlReportPaths>
-            ${project.build.directory}/site/jacoco/jacoco.xml,
-            ${project.basedir}/es-client/target/site/jacoco/jacoco.xml,
-            ${project.basedir}/es-connector-sink/target/site/jacoco/jacoco.xml,
-            ${project.basedir}/es-connector-source/target/site/jacoco/jacoco.xml,
-            ${project.basedir}/es-replication-plugin/target/site/jacoco/jacoco.xml,
-            ${project.basedir}/es-replicator-contrib/target/site/jacoco/jacoco.xml,
-            ${project.basedir}/replicator-commons/target/site/jacoco/jacoco.xml,
-            ${project.basedir}/replicator-models/target/site/jacoco/jacoco.xml,
-            ${project.basedir}/replicator-queue/target/site/jacoco/jacoco.xml
+            ${maven.multiModuleProjectDirectory}/replicator-coverage/target/site/jacoco-aggregate/jacoco.xml
         </sonar.coverage.jacoco.xmlReportPaths>
         <sonar.java.coveragePlugin>jacoco</sonar.java.coveragePlugin>
         <sonar.dynamicAnalysis>reuseReports</sonar.dynamicAnalysis>
@@ -392,6 +375,12 @@
     </build>
 
     <profiles>
+        <profile>
+            <id>coverage</id>
+            <modules>
+                <module>replicator-coverage</module>
+            </modules>
+        </profile>
         <profile>
             <id>release</id>
             <properties>

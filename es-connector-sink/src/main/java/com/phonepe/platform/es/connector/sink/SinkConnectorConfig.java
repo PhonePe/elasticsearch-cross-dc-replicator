@@ -17,11 +17,12 @@
 package com.phonepe.platform.es.connector.sink;
 
 import com.phonepe.platform.es.connector.sink.config.IndexCreationCommandConfig;
+import com.phonepe.platform.es.connector.sink.config.ReplicationLagMonitorTaskConfig;
 import com.phonepe.platform.es.connector.sink.config.TranslogChangesStreamProcessorConfig;
 import lombok.*;
 
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 
 @Data
 @AllArgsConstructor
@@ -44,4 +45,9 @@ public class SinkConnectorConfig {
     @NotNull
     @Valid
     IndexCreationCommandConfig indexCreationCommandConfig;
+
+    @NonNull
+    @NotNull
+    @Valid
+    ReplicationLagMonitorTaskConfig replicationLagMonitorTaskConfig;
 }

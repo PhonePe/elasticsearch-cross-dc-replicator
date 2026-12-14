@@ -22,8 +22,8 @@ import lombok.Value;
 import lombok.extern.jackson.Jacksonized;
 import org.elasticsearch.action.support.WriteRequest;
 
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 
 @Value
 @Builder

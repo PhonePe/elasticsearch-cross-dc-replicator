@@ -19,8 +19,8 @@ package com.phonepe.platform.es.connector.sink;
 import com.phonepe.platform.es.connector.sink.processors.translog.TranslogChangesHandler;
 import com.phonepe.platform.es.replicator.models.changes.TranslogChanges;
 import java.io.IOException;
-import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
+import javax.inject.Inject;
+import javax.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j

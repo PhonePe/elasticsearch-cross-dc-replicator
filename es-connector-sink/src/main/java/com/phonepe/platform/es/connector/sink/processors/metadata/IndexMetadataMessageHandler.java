@@ -240,10 +240,19 @@ public class IndexMetadataMessageHandler {
         Set<String> aliasesToRemove = new HashSet<>(sinkAliases);
         aliasesToRemove.removeAll(sourceAliases);
 
+        Set<String> aliasesToUpdate = new HashSet<>(sourceAliases);
+        aliasesToUpdate.retainAll(sinkAliases);
+        aliasesToUpdate.removeIf(alias -> aliasesFromSource.get(alias).equals(aliasesInSink.get(alias)));
 
         List<AliasChanges> aliasChanges = new ArrayList<>();
 
         aliasChanges.addAll(aliasesToAdd.stream()
+                .map(alias -> AliasChanges.builder()
+                        .add(getAliasAddRequest(aliasesFromSource.get(alias), indexName))
+                        .build())
+                .collect(Collectors.toList()));
+
+        aliasChanges.addAll(aliasesToUpdate.stream()
                 .map(alias -> AliasChanges.builder()
                         .add(getAliasAddRequest(aliasesFromSource.get(alias), indexName))
                         .build())
@@ -276,6 +285,7 @@ public class IndexMetadataMessageHandler {
                 .index(indexName)
                 .build();
     }
+
 
     /**
         We have to stop role to be updated by clusterRole SOURCE

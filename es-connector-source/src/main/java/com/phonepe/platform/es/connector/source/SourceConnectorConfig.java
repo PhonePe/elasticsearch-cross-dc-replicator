@@ -19,7 +19,7 @@ package com.phonepe.platform.es.connector.source;
 import com.phonepe.platform.es.connector.source.checkpoint.config.ReplicationCheckpointFlushStrategyConfig;
 import com.phonepe.platform.es.connector.source.config.LargeTranslogCleanupConfig;
 import com.phonepe.platform.es.connector.source.config.TasksConfig;
-import jakarta.validation.Valid;
+import javax.validation.Valid;
 import lombok.*;
 
 @Data

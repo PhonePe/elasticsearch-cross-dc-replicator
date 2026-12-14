@@ -29,6 +29,8 @@ import com.phonepe.platform.es.replicator.models.events.models.InvalidTokenDetec
 import com.phonepe.platform.es.replicator.models.events.models.MappingChangeEvent;
 import com.phonepe.platform.es.replicator.models.events.models.MappingCreateEvent;
 import com.phonepe.platform.es.replicator.models.events.models.MessageApplyExceptionEvent;
+import com.phonepe.platform.es.replicator.models.events.models.ReplicationLagMonitorTaskEvent;
+import com.phonepe.platform.es.replicator.models.events.models.ReplicationLagReportEvent;
 import com.phonepe.platform.es.replicator.models.events.models.ReplicatorEvent;
 import com.phonepe.platform.es.replicator.models.events.models.SettingChangeEvent;
 import com.phonepe.platform.es.replicator.models.events.models.TranslogReplayRetryAttemptedEvent;
@@ -165,6 +167,34 @@ public class SinkEventsPublisher {
                 .build();
 
         dispatch(messageApplyExceptionEvent, EventType.MESSAGE_APPLY_EXCEPTION);
+    }
+
+
+    public void fireReplicationLagReportEvent(final ReplicationLagReportEvent event) {
+        dispatch(event, EventType.REPLICATION_LAG_DETECTED);
+    }
+
+
+    public void fireReplicationLagMonitorStartedEvent() {
+        dispatchLagMonitorLifecycleEvent(EventType.REPLICATION_LAG_MONITOR_STARTED, null);
+    }
+
+    public void fireReplicationLagMonitorStoppedEvent() {
+        dispatchLagMonitorLifecycleEvent(EventType.REPLICATION_LAG_MONITOR_STOPPED, null);
+    }
+
+    public void fireReplicationLagMonitorFailedEvent(final String errorMessage) {
+        dispatchLagMonitorLifecycleEvent(EventType.REPLICATION_LAG_MONITOR_FAILED, errorMessage);
+    }
+
+    private void dispatchLagMonitorLifecycleEvent(final EventType eventType, final String errorMessage) {
+        ReplicationLagMonitorTaskEvent event = ReplicationLagMonitorTaskEvent.builder()
+                .eventType(eventType)
+                .clusterName(replicatorClusterInfo.getName())
+                .nodeID(replicatorClusterInfo.getInstanceId())
+                .errorMessage(errorMessage)
+                .build();
+        dispatch(event, eventType);
     }
 
 

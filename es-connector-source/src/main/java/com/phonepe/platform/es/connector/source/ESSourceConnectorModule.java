@@ -51,7 +51,7 @@ import com.phonepe.platform.es.replicator.models.changes.TranslogChanges;
 import com.phonepe.platform.es.replicator.models.cluster.ReplicatorClusterInfo;
 import com.phonepe.platform.es.replicator.models.metadata.Metadata;
 import java.util.concurrent.Executors;
-import jakarta.inject.Singleton;
+import javax.inject.Singleton;
 
 abstract class ESSourceConnectorModule extends AbstractModule {
 

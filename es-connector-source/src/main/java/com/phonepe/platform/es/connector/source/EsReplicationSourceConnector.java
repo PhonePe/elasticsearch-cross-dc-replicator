@@ -51,8 +51,8 @@ import com.phonepe.platform.es.replicator.models.changes.TranslogChanges;
 import com.phonepe.platform.es.replicator.models.cluster.ReplicatorClusterInfo;
 import com.phonepe.platform.es.replicator.models.metadata.Metadata;
 
-import jakarta.inject.Named;
-import jakarta.inject.Singleton;
+import javax.inject.Named;
+import javax.inject.Singleton;
 
 import lombok.Builder;
 import lombok.Getter;

@@ -18,6 +18,7 @@ package com.phonepe.platform.es.connector.sink.injection;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.AbstractModule;
+import com.phonepe.plaftorm.es.replicator.commons.cluster.LeaderElector;
 import com.phonepe.plaftorm.es.replicator.commons.cluster.ReplicationClusterController;
 import com.phonepe.plaftorm.es.replicator.commons.queue.MessageQueueConsumer;
 import com.phonepe.platform.es.client.ESClient;
@@ -34,6 +35,8 @@ public abstract class EsSinkConnectorProvidedDepsModule extends AbstractModule {
     protected abstract ESClient provideSourceEsClient();
 
     protected abstract ReplicationClusterController replicationClusterController();
+
+    protected abstract LeaderElector leaderElector();
 
     protected abstract TranslogChangesQueueConsumerFactory provideTranslogChangesQueueConsumerFactory();
 

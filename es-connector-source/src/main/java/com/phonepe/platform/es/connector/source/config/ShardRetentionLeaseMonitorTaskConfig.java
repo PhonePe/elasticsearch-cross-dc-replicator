@@ -23,7 +23,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import jakarta.validation.Valid;
+import javax.validation.Valid;
 
 @Data
 @AllArgsConstructor

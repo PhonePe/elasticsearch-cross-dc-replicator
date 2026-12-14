@@ -22,8 +22,8 @@ import com.phonepe.platform.es.replicator.models.ShardId;
 import lombok.Builder;
 import lombok.Value;
 
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 
 @Value
 @Builder

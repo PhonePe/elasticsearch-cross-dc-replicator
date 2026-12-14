@@ -41,7 +41,7 @@ import com.phonepe.platform.es.replicator.models.cluster.ReplicatorClusterInfo;
 import com.phonepe.platform.es.replicator.models.replication.ReplicationAction;
 import lombok.extern.slf4j.Slf4j;
 import org.elasticsearch.cluster.metadata.IndexMetadata;
-import jakarta.inject.Named;
+import javax.inject.Named;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;

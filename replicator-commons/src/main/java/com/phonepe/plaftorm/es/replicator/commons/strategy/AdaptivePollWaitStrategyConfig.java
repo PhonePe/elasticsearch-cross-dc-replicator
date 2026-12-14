@@ -16,7 +16,7 @@
 
 package com.phonepe.plaftorm.es.replicator.commons.strategy;
 
-import jakarta.validation.Valid;
+import javax.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

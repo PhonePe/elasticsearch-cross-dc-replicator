@@ -26,6 +26,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.phonepe.platform.es.client.ESClient;
 import com.phonepe.platform.es.connector.sink.SinkConnectorConfig;
 import com.phonepe.platform.es.connector.sink.config.IndexCreationCommandConfig;
+import com.phonepe.platform.es.connector.sink.config.ReplicationLagMonitorTaskConfig;
 import com.phonepe.platform.es.connector.sink.config.TranslogChangesStreamProcessorConfig;
 import com.phonepe.platform.es.connector.sink.events.SinkEventsPublisher;
 import com.phonepe.platform.es.replicator.models.EsIndexMetadata;
@@ -72,6 +73,8 @@ class IndexMetadataMessageHandlerTest {
                                 .delayInSecs(1)
                                 .maxRetries(1)
                                 .build())
+                        .build())
+                .replicationLagMonitorTaskConfig(ReplicationLagMonitorTaskConfig.builder()
                         .build())
                 .build();
 

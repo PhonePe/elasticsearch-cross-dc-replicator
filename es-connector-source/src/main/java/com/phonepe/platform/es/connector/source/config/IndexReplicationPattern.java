@@ -16,22 +16,15 @@
 
 package com.phonepe.platform.es.connector.source.config;
 
-
-import java.util.ArrayList;
-import java.util.List;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Builder.Default;
+import com.phonepe.plaftorm.es.replicator.commons.config.IndexPatternFilterConfig;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
 
 @Data
-@Builder
-@AllArgsConstructor
+@EqualsAndHashCode(callSuper = true)
+@SuperBuilder
 @NoArgsConstructor
-public class IndexReplicationPattern {
-
-    private List<String> pattern;
-    @Default
-    private List<String> excludePatterns = new ArrayList<>();
+public class IndexReplicationPattern extends IndexPatternFilterConfig {
 }

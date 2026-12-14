@@ -84,7 +84,7 @@ class AutoFollowTaskTest {
                         .minSleepTimeInMs(1000).jitterInMs(100).build())
                 .build();
         IndexReplicationPattern indexReplicationPattern = IndexReplicationPattern.builder()
-                .pattern(List.of(".*")).build();
+                .pattern(List.of(".*")).excludePatterns(List.of("$^")).build();
         autoFollowTask = new AutoFollowTask(
                 esClient,
                 indexReplicationTaskFactory,

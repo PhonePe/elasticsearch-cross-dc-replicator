@@ -21,6 +21,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Provides;
+import com.phonepe.plaftorm.es.replicator.commons.cluster.LeaderElector;
 import com.phonepe.plaftorm.es.replicator.commons.cluster.ReplicationClusterController;
 import com.phonepe.plaftorm.es.replicator.commons.lifecycle.ManagedComponentsRunner;
 import com.phonepe.plaftorm.es.replicator.commons.queue.MessageQueueConsumer;
@@ -35,10 +36,12 @@ import com.phonepe.platform.es.replicator.models.cluster.ReplicatorClusterInfo;
 import com.phonepe.platform.es.replicator.models.metadata.Metadata;
 import lombok.Builder;
 import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
 
-import jakarta.inject.Named;
-import jakarta.inject.Singleton;
+import javax.inject.Named;
+import javax.inject.Singleton;
 
+@Slf4j
 public class EsReplicationSinkConnector {
     private final ManagedComponentsRunner managedComponentsRunner;
 
@@ -55,6 +58,7 @@ public class EsReplicationSinkConnector {
                                       @NonNull final SinkEventsPublisher sinkEventsPublisher,
                                       @NonNull final ReplicatorClusterInfo replicatorClusterInfo,
                                       @NonNull final ObjectMapper objectMapper,
+                                      @NonNull final LeaderElector leaderElector,
                                       @NonNull final String serverUrl) {
 
         this.injector = Guice.createInjector(
@@ -67,6 +71,7 @@ public class EsReplicationSinkConnector {
                         translogChangesQueueConsumerFactory,
                         metricRegistry, sinkEventsPublisher, replicatorClusterInfo,
                         objectMapper,
+                        leaderElector,
                         serverUrl),
                 new EsSinkConnectorModule());
 
@@ -80,10 +85,15 @@ public class EsReplicationSinkConnector {
 
     public void stop() {
         managedComponentsRunner.stop();
+        try {
+            injector.getInstance(LeaderElector.class).stop();
+        } catch (Exception e) {
+            log.warn("Error stopping leader elector", e);
+        }
     }
 
 
-    @SuppressWarnings("java:S107") // Method has 11 parameters (max allowed is 7)
+    @SuppressWarnings("java:S107") // Method has 12 parameters (max allowed is 7)
     private static EsSinkConnectorProvidedDepsModule providedDependenciesModule(
             final ESClient esClient,
             final ESClient sourceEsClient,
@@ -95,6 +105,7 @@ public class EsReplicationSinkConnector {
             final SinkEventsPublisher sinkEventsPublisher,
             final ReplicatorClusterInfo replicatorClusterInfo,
             final ObjectMapper objectMapper,
+            final LeaderElector leaderElector,
             final String serverUrl) {
         return new EsSinkConnectorProvidedDepsModule() {
 
@@ -124,6 +135,13 @@ public class EsReplicationSinkConnector {
             @Override
             protected ReplicationClusterController replicationClusterController() {
                 return replicationClusterController;
+            }
+
+            @Provides
+            @Singleton
+            @Override
+            protected LeaderElector leaderElector() {
+                return leaderElector;
             }
 
             @Provides

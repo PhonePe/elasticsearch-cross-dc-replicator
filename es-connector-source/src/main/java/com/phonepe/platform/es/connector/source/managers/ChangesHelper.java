@@ -24,8 +24,8 @@ import com.phonepe.platform.es.replicator.models.EsGetTranslogChangesResponse;
 import com.phonepe.platform.es.replicator.models.GetTranslogChangesRequest;
 import com.phonepe.platform.es.replicator.models.changes.TranslogChanges;
 
-import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
+import javax.inject.Inject;
+import javax.inject.Singleton;
 
 @Singleton
 public class ChangesHelper {

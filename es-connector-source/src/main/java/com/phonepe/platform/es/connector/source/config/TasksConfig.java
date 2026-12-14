@@ -16,7 +16,7 @@
 
 package com.phonepe.platform.es.connector.source.config;
 
-import jakarta.validation.Valid;
+import javax.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

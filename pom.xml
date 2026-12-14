@@ -87,11 +87,11 @@
         <jackson.version>2.18.2</jackson.version>
         <vertx.version>4.5.10</vertx.version>
         <mockito.jupiter.version>5.14.1</mockito.jupiter.version>
-        <guice.version>7.0.0</guice.version>
-        <reflections.version>0.10.2</reflections.version>
+        <guice.version>5.1.0</guice.version>
+        <reflections.version>0.9.12</reflections.version>
         <failsafe.version>3.3.0</failsafe.version>
         <metrics.version>4.2.12</metrics.version>
-        <hibernate.validator.version>8.0.2.Final</hibernate.validator.version>
+        <hibernate.validator.version>6.2.0.Final</hibernate.validator.version>
         <commons.text.version>1.10.0</commons.text.version>
         <helix.version>1.4.1</helix.version>
         <license.maven.plugin.version>5.1.2</license.maven.plugin.version>

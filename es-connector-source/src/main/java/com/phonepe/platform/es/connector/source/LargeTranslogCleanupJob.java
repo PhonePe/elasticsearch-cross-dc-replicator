@@ -24,8 +24,8 @@ import com.phonepe.platform.es.connector.source.events.SourceEventsPublisher;
 import com.phonepe.platform.es.replicator.models.changes.TranslogChanges;
 import lombok.extern.slf4j.Slf4j;
 
-import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
+import javax.inject.Inject;
+import javax.inject.Singleton;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ThreadFactory;

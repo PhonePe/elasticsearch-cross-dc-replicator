@@ -20,7 +20,7 @@
     <groupId>com.phonepe.platform</groupId>
     <artifactId>elasticsearch-cross-dc-replicator</artifactId>
     <packaging>pom</packaging>
-    <version>7.17.1.47-SNAPSHOT</version>
+    <version>7.17.1.54-SNAPSHOT</version>
 
     <name>elasticsearch-cross-dc-replicator</name>
     <description>Cross-datacenter replication for Elasticsearch: an Elasticsearch plugin plus Kafka-backed source and sink connectors that stream index changes between clusters</description>

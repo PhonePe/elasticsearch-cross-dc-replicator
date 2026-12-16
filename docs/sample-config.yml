@@ -1,0 +1,177 @@
+#  Copyright (c) 2024 Original Author(s), PhonePe India Pvt. Ltd.
+#
+#  Licensed under the Apache License, Version 2.0 (the "License");
+#  you may not use this file except in compliance with the License.
+#  You may obtain a copy of the License at
+#
+#  http://www.apache.org/licenses/LICENSE-2.0
+#
+#  Unless required by applicable law or agreed to in writing, software
+#  distributed under the License is distributed on an "AS IS" BASIS,
+#  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+#  See the License for the specific language governing permissions and
+#  limitations under the License.
+
+# Sample configuration for elasticsearch-cross-dc-replicator.
+#
+# Each top-level block maps to one library configuration class and can be deserialized with
+# Jackson (for example from a section of your application's own config file). The top-level
+# names are only illustrative — use whatever structure your host application prefers.
+# Field-by-field descriptions are in CONFIG_REFERENCE.md.
+#
+# Values in <angle brackets> and ${...} placeholders must be replaced for your environment.
+
+# ---------------------------------------------------------------------------------------------
+# Elasticsearch clusters — com.phonepe.plaftorm.es.replicator.commons.EsClientConfiguration
+# The source connector needs sourceEsClient; the sink connector needs both.
+# ---------------------------------------------------------------------------------------------
+sourceEsClient:
+  embedded: false
+  cluster: <source-cluster-name>
+  hosts:
+    - <source-es-host-1>
+    - <source-es-host-2>
+    - <source-es-host-3>
+  port: 9200
+  userName: elastic
+  password: ${SOURCE_ES_PASSWORD}
+  secure: true
+
+sinkEsClient:
+  embedded: false
+  cluster: <sink-cluster-name>
+  hosts:
+    - <sink-es-host-1>
+    - <sink-es-host-2>
+    - <sink-es-host-3>
+  port: 9200
+  userName: elastic
+  password: ${SINK_ES_PASSWORD}
+  secure: true
+
+# ---------------------------------------------------------------------------------------------
+# Source connector — com.phonepe.platform.es.connector.source.SourceConnectorConfig
+# ---------------------------------------------------------------------------------------------
+sourceConnectorConfig:
+  minimumQuorum: 3
+  offlineInstancePurgeAfterMs: 86400000      # 24 hours
+  purgeIntervalSeconds: 3600
+  discrepancyCheckIntervalSeconds: 120
+  largeTranslogCleanupConfig:
+    enabled: true
+    pollIntervalInSecs: 3600
+  replicationCheckpointFlushStrategyConfig:
+    type: PERIODIC
+    intervalInSecs: 10
+  tasksConfig:
+    indexPattern:
+      pattern:
+        - "orders.*"                         # Java regular expressions
+      excludePatterns:
+        - "\\.replication\\.large\\.translogs"
+    autoFollowTaskConfig:
+      pollConfig:
+        type: FIXED_TIME_WAIT
+        minSleepTimeInMs: 7000
+        jitterInMs: 5000
+    metadataReplicationTaskConfig:
+      fullMetadataPushIntervalInSeconds: 60
+      jitterMaxIntervalInSeconds: 60
+      pollConfig:
+        type: ADAPTIVE
+        minSleepTimeInMs: 1000
+        maxSleepTimeInMs: 10000
+        delayMultiplier: 0.20
+    shardReplicationTaskConfig:
+      pullBasedReplicationEnabled: true
+      legacyTranslogSupportEnabled: false   # 8.x only; keep false unless source/sink versions differ
+      perPollRecordsFetchSize: 50
+      maxBatchSizeInBytes: 33554432         # 32 MiB
+      largeTranslogIndexName: .replication.large.translogs
+      translogBatchFragmentationConfig:
+        enabled: true
+        maxFragmentSizeInBytes: 4718592     # 4.5 MiB; keep below the Kafka max.request.size
+      pollConfig:
+        type: ADAPTIVE
+        minSleepTimeInMs: 100
+        maxSleepTimeInMs: 5000
+        delayMultiplier: 0.20
+        retryWaitConfig:
+          baseBackoffTimeInMillis: 200
+          backoffMultiplier: 2.0
+          maxBackoffTimeInMillis: 600000
+    shardRetentionLeaseRenewalTaskConfig:
+      pollConfig:
+        type: FIXED_TIME_WAIT
+        minSleepTimeInMs: 300000            # 5 minutes
+    shardRetentionLeaseMonitorTaskConfig:
+      alertThresholdInMinutes: 6
+      pollConfig:
+        type: FIXED_TIME_WAIT
+        minSleepTimeInMs: 300000            # 5 minutes
+
+# ---------------------------------------------------------------------------------------------
+# Sink connector — com.phonepe.platform.es.connector.sink.SinkConnectorConfig
+# ---------------------------------------------------------------------------------------------
+sinkConnectorConfig:
+  noOfTranslogStreamProcessors: 2
+  largeTranslogIndexName: .replication.large.translogs   # must match the source
+  translogChangesStreamProcessorConfig:
+    retryConfig:
+      delayInSecs: 5
+      maxRetries: 1000000000               # effectively retry forever
+    replayConfig:
+      refreshPolicy: NONE
+  indexCreationCommandConfig:
+    retryConfig:
+      delayInSecs: 20
+      maxRetries: 10
+      jitterInSecs: 10
+  replicationLagMonitorTaskConfig:
+    pattern:
+      - "orders.*"
+    excludePatterns:
+      - "\\.replication\\.large\\.translogs"
+    maxReplicationDelayMillis: 120000      # 2 minutes
+    pollConfig:
+      type: FIXED_TIME_WAIT
+      minSleepTimeInMs: 30000
+      jitterInMs: 5000
+
+# ---------------------------------------------------------------------------------------------
+# Kafka — com.phonepe.platform.es.replicator.queue.producer.KafkaProducerConfig (source)
+#         com.phonepe.platform.es.replicator.queue.consumer.KafkaConsumerConfig (sink)
+# Producer and consumer topics must match.
+# ---------------------------------------------------------------------------------------------
+translogChangesProducer:
+  bootstrapServers: <kafka-broker-1:9092>,<kafka-broker-2:9092>
+  topicName: es-replication-translog-changes
+  properties:
+    acks: all
+    max.request.size: "5242880"
+
+metadataProducer:
+  bootstrapServers: <kafka-broker-1:9092>,<kafka-broker-2:9092>
+  topicName: es-replication-metadata
+  properties:
+    acks: all
+
+translogChangesConsumer:
+  bootstrapServers: <kafka-broker-1:9092>,<kafka-broker-2:9092>
+  topic: es-replication-translog-changes
+  group: es-replication-sink
+  commitIntervalInSeconds: 30
+  consumerProperties:
+    auto.offset.reset: earliest
+    enable.auto.commit: "false"
+    max.poll.records: "20"
+    max.poll.interval.ms: "300000"
+
+metadataConsumer:
+  bootstrapServers: <kafka-broker-1:9092>,<kafka-broker-2:9092>
+  topic: es-replication-metadata
+  group: es-replication-sink-metadata
+  commitIntervalInSeconds: 30
+  consumerProperties:
+    auto.offset.reset: earliest
+    enable.auto.commit: "false"

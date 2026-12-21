@@ -66,6 +66,15 @@
                 <role>developer</role>
             </roles>
         </developer>
+        <developer>
+            <id>pranithk</id>
+            <name>Pranith Kumar Karampuri</name>
+            <url>https://github.com/pranithk</url>
+            <roles>
+                <role>maintainer</role>
+                <role>developer</role>
+            </roles>
+        </developer>
     </developers>
 
     <modules>
